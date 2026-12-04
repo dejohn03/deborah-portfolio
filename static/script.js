@@ -91,8 +91,47 @@ watchedSections.forEach(section => activeObserver.observe(section));
 // ==================================
 // 5. CONTACT FORM VALIDATION + SUBMISSION
 // GitHub Pages cannot run the Flask backend,
-// so the form does client-side validation only.
-// EmailJS can be configured later for actual submissions.
+// so we use EmailJS for form submissions.
+// ==================================
+
+// ==================================
+// EmailJS Configuration
+// To enable form submissions, follow these steps:
+// 1. Go to https://emailjs.com/ and create a free account
+// 2. Set up an email service (SMTP, Gmail, Outlook, etc.)
+// 3. Create an email template in the EmailJS dashboard
+// 4. Copy your Service ID, Template ID, and User ID (Public Key)
+// 5. Replace the placeholder values below with your actual credentials
+// ==================================
+
+// REPLACE these with your actual EmailJS credentials
+const emailjs = {
+    serviceID: "YOUR_SERVICE_ID",        // e.g., "service_abc123"
+    templateID: "YOUR_TEMPLATE_ID",      // e.g., "template_xyz789"
+    userID: "YOUR_USER_ID"               // e.g., "user_123abc"
+};
+
+// Initialize EmailJS (using your credentials - replace placeholders above)
+(function() {
+    "use strict";
+
+    // Check if EmailJS library is available
+    if (typeof emailjs === "undefined") {
+        // If EmailJS is not loaded globally, we'll use the workaround below
+        window.emailjs = {
+            sendForm: function(serviceID, templateID, form, params) {
+                // Fallback: show notice and use mailto
+                const formStatus = document.querySelector("#form-status");
+                formStatus.textContent =
+                    "EmailJS not fully configured. Use the Contact Me mailto link instead.";
+                form.reset();
+            }
+        };
+    }
+})();
+
+// ==================================
+// Contact Form Submission
 // ==================================
 
 const contactForm = document.querySelector("#contact-form");
@@ -106,19 +145,42 @@ if (contactForm) {
         const email = document.querySelector("#email").value.trim();
         const message = document.querySelector("#message").value.trim();
 
+        // Client-side validation
         if (!name || !email || !message) {
             formStatus.textContent = "Please fill in all fields.";
             return;
         }
 
-        // GitHub Pages backend not available.
-        // To enable form submission, configure EmailJS:
-        // - Go to https://emailjs.com/ and create an account
-        // - Add your service ID, template ID, and public key
-        formStatus.textContent =
-            "Form submission not available on GitHub Pages. " +
-            "To enable submissions, configure EmailJS (see README).";
-        contactForm.reset();
+        // Check if EmailJS is configured with actual credentials
+        const isConfigured =
+            emailjs.serviceID && emailjs.serviceID !== "YOUR_SERVICE_ID" &&
+            emailjs.templateID && emailjs.templateID !== "YOUR_TEMPLATE_ID" &&
+            emailjs.userID && emailjs.userID !== "YOUR_USER_ID";
+
+        if (isConfigured) {
+            // EmailJS is configured - submit via EmailJS
+            formStatus.textContent = "Sending via EmailJS...";
+
+            emailjs.sendForm(emailjs.serviceID, emailjs.templateID, contactForm)
+                .then(() => {
+                    formStatus.textContent =
+                        "Message sent successfully! Thank you, " + name + ".";
+                    contactForm.reset();
+                })
+                .catch((error) => {
+                    formStatus.textContent =
+                        "Failed to send message. Error: " + (error.message || error);
+                    // Fall back to mailto
+                    formStatus.textContent =
+                        "Message could not be sent via EmailJS. " +
+                        "<a href='mailto:deborahjohnladi@gmail.com'>Email me directly</a>.";
+                });
+        } else {
+            // EmailJS not configured - show notice and use mailto
+            formStatus.textContent =
+                "EmailJS not configured. <a href='mailto:deborahjohnladi@gmail.com'>Email me directly</a>.";
+            contactForm.reset();
+        }
     });
 }
 
