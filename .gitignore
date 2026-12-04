@@ -1,0 +1,14 @@
+# Virtual environments
+venv/
+myenv/
+
+# Python bytecode
+__pycache__/
+backend/__pycache__/
+
+# Database files
+*.db
+backend/messages.db
+
+# OS temporary files
+.DS_Store
