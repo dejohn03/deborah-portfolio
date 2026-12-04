@@ -105,30 +105,14 @@ watchedSections.forEach(section => activeObserver.observe(section));
 // ==================================
 
 // REPLACE these with your actual EmailJS credentials
-const emailjs = {
+const emailjsConfig = {
     serviceID: "YOUR_SERVICE_ID",        // e.g., "service_abc123"
     templateID: "YOUR_TEMPLATE_ID",      // e.g., "template_xyz789"
-    userID: "YOUR_USER_ID"               // e.g., "user_123abc"
+    userID: "YOUR_USER_ID"               // e.g., "user_123abc" (Public Key)
 };
 
-// Initialize EmailJS (using your credentials - replace placeholders above)
-(function() {
-    "use strict";
-
-    // Check if EmailJS library is available
-    if (typeof emailjs === "undefined") {
-        // If EmailJS is not loaded globally, we'll use the workaround below
-        window.emailjs = {
-            sendForm: function(serviceID, templateID, form, params) {
-                // Fallback: show notice and use mailto
-                const formStatus = document.querySelector("#form-status");
-                formStatus.textContent =
-                    "EmailJS not fully configured. Use the Contact Me mailto link instead.";
-                form.reset();
-            }
-        };
-    }
-})();
+// Initialize EmailJS SDK (loaded via CDN in index.html)
+// emailjs.init(emailjsConfig.userID);  // uncomment after replacing credentials above
 
 // ==================================
 // Contact Form Submission
@@ -153,15 +137,20 @@ if (contactForm) {
 
         // Check if EmailJS is configured with actual credentials
         const isConfigured =
-            emailjs.serviceID && emailjs.serviceID !== "YOUR_SERVICE_ID" &&
-            emailjs.templateID && emailjs.templateID !== "YOUR_TEMPLATE_ID" &&
-            emailjs.userID && emailjs.userID !== "YOUR_USER_ID";
+            emailjsConfig.serviceID && emailjsConfig.serviceID !== "YOUR_SERVICE_ID" &&
+            emailjsConfig.templateID && emailjsConfig.templateID !== "YOUR_TEMPLATE_ID" &&
+            emailjsConfig.userID && emailjsConfig.userID !== "YOUR_USER_ID";
 
         if (isConfigured) {
-            // EmailJS is configured - submit via EmailJS
+            // EmailJS is configured - submit via EmailJS SDK
             formStatus.textContent = "Sending via EmailJS...";
 
-            emailjs.sendForm(emailjs.serviceID, emailjs.templateID, contactForm)
+            emailjs.sendForm(
+                emailjsConfig.serviceID,
+                emailjsConfig.templateID,
+                contactForm,
+                emailjsConfig.userID
+            )
                 .then(() => {
                     formStatus.textContent =
                         "Message sent successfully! Thank you, " + name + ".";
