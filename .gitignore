@@ -10,3 +10,6 @@ __pycache__/
 
 # OS temporary files
 .DS_Store
+
+# Vercel
+.vercel

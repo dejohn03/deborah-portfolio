@@ -90,7 +90,7 @@ watchedSections.forEach(section => activeObserver.observe(section));
 
 // ==================================
 // 5. CONTACT FORM VALIDATION + MAILTO SUBMISSION
-// GitHub Pages cannot run a backend, so form submissions
+// Static hosting (Vercel) has no backend, so form submissions
 // open the visitor's email client via mailto:.
 // ==================================
 
