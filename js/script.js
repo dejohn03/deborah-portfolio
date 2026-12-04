@@ -89,35 +89,12 @@ watchedSections.forEach(section => activeObserver.observe(section));
 
 
 // ==================================
-// 5. CONTACT FORM VALIDATION + SUBMISSION
-// GitHub Pages cannot run the Flask backend,
-// so we use EmailJS for form submissions.
+// 5. CONTACT FORM VALIDATION + MAILTO SUBMISSION
+// GitHub Pages cannot run a backend, so form submissions
+// open the visitor's email client via mailto:.
 // ==================================
 
-// ==================================
-// EmailJS Configuration
-// To enable form submissions, follow these steps:
-// 1. Go to https://emailjs.com/ and create a free account
-// 2. Set up an email service (SMTP, Gmail, Outlook, etc.)
-// 3. Create an email template in the EmailJS dashboard
-// 4. Copy your Service ID, Template ID, and User ID (Public Key)
-// 5. Replace the placeholder values below with your actual credentials
-// ==================================
-
-// REPLACE these with your actual EmailJS credentials
-const emailjsConfig = {
-    serviceID: "YOUR_SERVICE_ID",        // e.g., "service_abc123"
-    templateID: "YOUR_TEMPLATE_ID",      // e.g., "template_xyz789"
-    userID: "YOUR_USER_ID"               // e.g., "user_123abc" (Public Key)
-};
-
-// Initialize EmailJS SDK (loaded via CDN in index.html)
-// emailjs.init(emailjsConfig.userID);  // uncomment after replacing credentials above
-
-// ==================================
-// Contact Form Submission
-// ==================================
-
+const CONTACT_EMAIL = "deborahjohnladi@gmail.com";
 const contactForm = document.querySelector("#contact-form");
 
 if (contactForm) {
@@ -135,41 +112,24 @@ if (contactForm) {
             return;
         }
 
-        // Check if EmailJS is configured with actual credentials
-        const isConfigured =
-            emailjsConfig.serviceID && emailjsConfig.serviceID !== "YOUR_SERVICE_ID" &&
-            emailjsConfig.templateID && emailjsConfig.templateID !== "YOUR_TEMPLATE_ID" &&
-            emailjsConfig.userID && emailjsConfig.userID !== "YOUR_USER_ID";
+        const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+        const body = encodeURIComponent(
+            `Name: ${name}\nEmail: ${email}\n\n${message}`
+        );
+        const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 
-        if (isConfigured) {
-            // EmailJS is configured - submit via EmailJS SDK
-            formStatus.textContent = "Sending via EmailJS...";
+        const fallbackLink = document.createElement("a");
+        fallbackLink.href = mailtoUrl;
+        fallbackLink.textContent = "email me directly";
 
-            emailjs.sendForm(
-                emailjsConfig.serviceID,
-                emailjsConfig.templateID,
-                contactForm,
-                emailjsConfig.userID
-            )
-                .then(() => {
-                    formStatus.textContent =
-                        "Message sent successfully! Thank you, " + name + ".";
-                    contactForm.reset();
-                })
-                .catch((error) => {
-                    formStatus.textContent =
-                        "Failed to send message. Error: " + (error.message || error);
-                    // Fall back to mailto
-                    formStatus.textContent =
-                        "Message could not be sent via EmailJS. " +
-                        "<a href='mailto:deborahjohnladi@gmail.com'>Email me directly</a>.";
-                });
-        } else {
-            // EmailJS not configured - show notice and use mailto
-            formStatus.textContent =
-                "EmailJS not configured. <a href='mailto:deborahjohnladi@gmail.com'>Email me directly</a>.";
-            contactForm.reset();
-        }
+        formStatus.replaceChildren(
+            "Opening your email client... If it didn't open, ",
+            fallbackLink,
+            "."
+        );
+
+        window.location.href = mailtoUrl;
+        contactForm.reset();
     });
 }
 

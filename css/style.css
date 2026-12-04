@@ -818,6 +818,11 @@ nav ul {
     color: #9ad29a;
 }
 
+.form-status a {
+    color: var(--accent-3);
+    text-decoration: underline;
+}
+
 
 /* ==================================
    11. FOOTER
